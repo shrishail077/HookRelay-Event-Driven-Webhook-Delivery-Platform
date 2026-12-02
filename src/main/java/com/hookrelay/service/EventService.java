@@ -16,6 +16,7 @@ import com.hookrelay.service.handler.EventHandlerRegistry;
 import com.hookrelay.util.JsonUtils;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -67,7 +68,18 @@ public class EventService {
         event.setSource(source);
         event.setIdempotencyKey(normalizedKey);
         event.setPayload(rawPayload);
-        WebhookEvent savedEvent = eventRepository.save(event);
+
+        WebhookEvent savedEvent;
+        try {
+            savedEvent = eventRepository.saveAndFlush(event);
+        } catch (DataIntegrityViolationException ex) {
+            if (normalizedKey != null) {
+                return eventRepository.findByIdempotencyKey(normalizedKey)
+                        .map(this::toResponse)
+                        .orElseThrow(() -> ex);
+            }
+            throw ex;
+        }
 
         EventPublishedMessage message = new EventPublishedMessage(
                 savedEvent.getId(),

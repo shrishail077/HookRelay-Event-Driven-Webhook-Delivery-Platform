@@ -31,6 +31,9 @@ public interface WebhookDeliveryRepository
                   d.updatedAt = :now
             WHERE d.id = :id
               AND d.status IN :allowedStatuses
+              AND (d.status <> com.hookrelay.enums.DeliveryStatus.RETRY_SCHEDULED
+                   OR d.nextRetryAt IS NULL
+                   OR d.nextRetryAt <= :now)
            """)
     int claimForProcessing(@Param("id") UUID id,
                            @Param("allowedStatuses") Collection<DeliveryStatus> allowedStatuses,

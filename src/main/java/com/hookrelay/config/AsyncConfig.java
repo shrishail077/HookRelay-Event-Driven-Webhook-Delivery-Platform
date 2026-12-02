@@ -26,7 +26,7 @@ public class AsyncConfig {
     }
 
     @Bean
-    public HttpClient webhookHttpClient(HookRelayProperties properties) {
+    public HttpClient jdkHttpClient(HookRelayProperties properties) {
         return HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(properties.getDelivery().getConnectTimeoutMs()))
                 .followRedirects(HttpClient.Redirect.NEVER)

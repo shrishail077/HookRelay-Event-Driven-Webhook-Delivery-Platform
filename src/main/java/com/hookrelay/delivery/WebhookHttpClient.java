@@ -35,7 +35,8 @@ public class WebhookHttpClient {
     public WebhookHttpResult send(DeliveryWorkItem workItem) {
         Instant requestTime = Instant.now();
         String timestamp = String.valueOf(requestTime.getEpochSecond());
-        String signature = hmacSigner.sign(workItem.secretKey(), timestamp, workItem.payload());
+        String payload = workItem.payload() != null ? workItem.payload() : "";
+        String signature = hmacSigner.sign(workItem.secretKey(), timestamp, payload);
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -49,7 +50,7 @@ public class WebhookHttpClient {
                     .header(HEADER_TIMESTAMP, timestamp)
                     .header(HEADER_SIGNATURE, signature)
                     .header(HEADER_IDEMPOTENCY_KEY, workItem.deliveryId().toString())
-                    .POST(HttpRequest.BodyPublishers.ofString(workItem.payload()))
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
                     .build();
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());

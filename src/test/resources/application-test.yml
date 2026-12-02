@@ -1,0 +1,47 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:hookrelay_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers}
+    consumer:
+      group-id: hookrelay-test-group
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: com.hookrelay.kafka.message
+
+hookrelay:
+  kafka:
+    topics:
+      events: hookrelay.events.test
+      deliveries: hookrelay.deliveries.test
+      events-partitions: 1
+      deliveries-partitions: 1
+  outbox:
+    poll-interval-ms: 200
+    batch-size: 50
+    max-retries: 3
+  delivery:
+    connect-timeout-ms: 1000
+    read-timeout-ms: 1000
+    max-response-body-length: 4000
+    pool:
+      core-size: 4
+      max-size: 8
+      queue-capacity: 50
+  retry:
+    max-attempts: 3
+    base-delay-seconds: 1
+    max-delay-seconds: 10
+    backoff-multiplier: 2.0
+    poll-interval-ms: 200
+    batch-size: 50
